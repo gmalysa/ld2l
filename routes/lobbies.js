@@ -9,6 +9,7 @@ var logger = require('../logger.js');
 var privs = require('../lib/privs.js');
 var lobbies = require('../lib/lobbies.js');
 var prelobbies = require('../lib/prelobbies.js');
+var apikey = require('../lib/apikey.js');
 
 /**
  * List lobbies in progress, give admins the option to create a new lobby
@@ -53,11 +54,11 @@ var create = new fl.Chain(
  */
 var lobby_results = new fl.Chain(
 	function(env, after) {
-		if (env.req.body.key != config.kbaas_key) {
+		if (!apikey.isValidKey(env.req.body.key)) {
 			env.$throw(new Error('Incorrect API key given'));
 			return;
 		}
-		logger.var_dump(env.req.body, 'KBaaS');
+		logger.var_dump(apikey.redact(env.req.body), 'KBaaS');
 		after();
 	},
 	prelobbies.KBUpdate
@@ -81,10 +82,4 @@ module.exports.init_routes = function(server) {
 		post : ['default'],
 		fn : lobby_results
 	}, 'post');
-
-	server.add_route('/lobbies/parse', {
-		pre : ['default', 'require_user'],
-		post : ['default'],
-		fn : null
-	}, 'get');
 };

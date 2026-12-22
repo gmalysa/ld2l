@@ -14,6 +14,7 @@ var seasons = require('../lib/seasons.js');
 var teams = require('../lib/teams.js');
 var matches = require('../lib/matches.js');
 var lobbies = require('../lib/lobbies.js');
+var apikey = require('../lib/apikey.js');
 
 var InhouseQueue = require('../lib/InhouseQueue.js');
 
@@ -688,13 +689,12 @@ var leave_inhouse_queue = new fl.Chain(
  */
 var inhouse_results = new fl.Chain(
 	function(env, after) {
-		logger.var_dump(env.req.body);
-
-		if (env.req.body.key != config.kbaas_key) {
+		if (!apikey.isValidKey(env.req.body.key)) {
 			env.$throw(new Error('Incorrect API key given'));
 			return;
 		}
 
+		logger.var_dump(apikey.redact(env.req.body), 'KBaaS inhouse');
 		after();
 	},
 	new fl.Branch(
