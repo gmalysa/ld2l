@@ -704,20 +704,44 @@ var inhouse_results = new fl.Chain(
 		},
 		new fl.Chain(
 			function(env, after) {
-				env.filters.matches.insert({
-					season : env.season.id,
-					week : 0,
-					home : 0,
-					away : 0,
-					result : 0,
-					dotaid : 0,
-					playoff : 0
-				}).exec(after, env.$throw);
+				var dotaid = env.req.body.match && env.req.body.match.match
+					? env.req.body.match.match.matchId
+					: 0;
+				if (!dotaid) {
+					env.$throw(new Error('Missing matchId in inhouse results'));
+					return;
+				}
+				env.filters.matches.select({dotaid : dotaid}).exec(after, env.$throw);
 			},
-			function(env, after, match) {
-				after(env.req.body.match, lobbies.RESULTS_FORMAT_KAEDEBOT, match.insertId);
+			function(env, after, existing) {
+				after(existing && existing.length > 0);
 			},
-			lobbies.parseResults
+			new fl.Branch(
+				function(env, after, isDuplicate) {
+					after(isDuplicate);
+				},
+				function(env, after) {
+					env.$json({success : true, duplicate : true});
+					after();
+				},
+				new fl.Chain(
+					function(env, after) {
+						env.filters.matches.insert({
+							season : env.season.id,
+							week : 0,
+							home : 0,
+							away : 0,
+							result : 0,
+							dotaid : 0,
+							playoff : 0
+						}).exec(after, env.$throw);
+					},
+					function(env, after, match) {
+						after(env.req.body.match, lobbies.RESULTS_FORMAT_KAEDEBOT, match.insertId);
+					},
+					lobbies.parseResults
+				)
+			)
 		),
 		function(env, after) {
 			after();
