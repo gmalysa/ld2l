@@ -689,7 +689,7 @@ var leave_inhouse_queue = new fl.Chain(
  */
 var inhouse_results = new fl.Chain(
 	function(env, after) {
-		if (!apikey.isValidKey(env.req.body.key)) {
+		if (!apikey.isValidKey(env.req.body && env.req.body.key)) {
 			env.$throw(new Error('Incorrect API key given'));
 			return;
 		}

@@ -4,7 +4,6 @@ var fl = require('flux-link');
 var db = require('db-filters');
 var request = require('request');
 
-var config = require('../config.js');
 var logger = require('../logger.js');
 var privs = require('../lib/privs.js');
 var lobbies = require('../lib/lobbies.js');
@@ -54,7 +53,7 @@ var create = new fl.Chain(
  */
 var lobby_results = new fl.Chain(
 	function(env, after) {
-		if (!apikey.isValidKey(env.req.body.key)) {
+		if (!apikey.isValidKey(env.req.body && env.req.body.key)) {
 			env.$throw(new Error('Incorrect API key given'));
 			return;
 		}
